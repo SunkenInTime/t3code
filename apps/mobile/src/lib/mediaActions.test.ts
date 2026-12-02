@@ -17,6 +17,7 @@ const state = vi.hoisted(() => ({
   shareDraft: vi.fn(),
   navigate: vi.fn(),
   copy: vi.fn(),
+  toast: vi.fn(),
 }));
 
 vi.mock("react", () => ({
@@ -24,7 +25,11 @@ vi.mock("react", () => ({
   useRef: <A>(current: A) => ({ current }),
   useState: <A>(initial: A) => [initial, () => {}],
 }));
-vi.mock("react-native", () => ({ Alert: { alert: vi.fn() } }));
+vi.mock("react-native", () => ({
+  Alert: { alert: vi.fn() },
+  Platform: { OS: "android" },
+  ToastAndroid: { show: state.toast, SHORT: 0 },
+}));
 vi.mock("gt-react-native", async (importOriginal) => {
   const gt = await importOriginal<typeof import("gt-react-native")>();
   // The testing entry renders the English source with no provider and no React.
@@ -239,4 +244,5 @@ it("saves a video to the library instead of only offering the share sheet", asyn
   await disposed.promise;
 
   expect(state.saveImage).toHaveBeenCalledWith("file:///cache/clip.mp4", "video/mp4", "clip.mp4");
+  expect(state.toast).toHaveBeenCalledWith("Saved to Movies/T3 Code", 0);
 });

@@ -19,6 +19,7 @@ import { normalizeNativeMarkdownUrl } from "../lib/markdownLinks";
 import { AsyncResult } from "effect/reactivity";
 import * as Haptics from "expo-haptics";
 import { useEffect, useRef, useState } from "react";
+import { Platform, ToastAndroid } from "react-native";
 
 import { useRefreshAssetUrl } from "./assets";
 import { appAtomRegistry } from "./atom-registry";
@@ -156,6 +157,11 @@ export function useMediaActions(
       if (saved === null) return;
       if (AsyncResult.isFailure(saved)) throw squashAtomCommandFailure(saved);
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      // The menu or viewer stays as it was, so Android says where the file went.
+      if (Platform.OS === "android") {
+        const folder = libraryKind === "video" ? "Movies/T3 Code" : "Pictures/T3 Code";
+        ToastAndroid.show(gt`Saved to ${{ folder }}`, ToastAndroid.SHORT);
+      }
     });
 
   const reference = source?.reference;
